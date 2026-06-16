@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="대출 중개 사이트 웹 구축 및 SEO 세팅 — 프로젝트 제안서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SUIT Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(15, 23, 42, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; font-size: 16px; /* 12pt minimum base */ }
+    body {
+      font-family: 'SUIT Variable', sans-serif;
+      font-size: 1rem; /* 16px = 12pt */
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.06), transparent 48%);
+    }
+
+    /* ─── doc-content typography ─── */
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      color: rgb(15 23 42); font-weight: 700; letter-spacing: -0.01em;
+      line-height: 1.3; margin-top: 1.6em; margin-bottom: 0.7em;
+    }
+    .doc-content h1 { font-size: 2rem; margin-top: 0.2em; }
+    .doc-content h2 { font-size: 1.4rem; }
+    .doc-content h3 { font-size: 1.15rem; }
+    .doc-content p, .doc-content li {
+      color: rgb(51 65 85); line-height: 1.8; font-size: 1rem;
+    }
+    .doc-content p, .doc-content ul, .doc-content ol,
+    .doc-content table, .doc-content pre, .doc-content blockquote {
+      margin-bottom: 1rem;
+    }
+    .doc-content ul, .doc-content ol { padding-left: 1.2rem; }
+    .doc-content ul { list-style: disc; }
+    .doc-content ol { list-style: decimal; }
+    .doc-content table {
+      width: 100%; border-collapse: collapse;
+      border: 1px solid rgb(226 232 240); border-radius: 0.75rem;
+      overflow: hidden; font-size: 1rem;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid rgb(226 232 240); padding: 0.7rem 0.8rem;
+      text-align: left; vertical-align: top;
+    }
+    .doc-content th {
+      background: rgb(248 250 252); color: rgb(30 41 59); font-weight: 600;
+    }
+    .doc-content pre, .doc-content code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .doc-content pre {
+      background: rgb(15 23 42); color: rgb(226 232 240);
+      padding: 1rem; border-radius: 0.75rem; overflow-x: auto;
+      font-size: 1rem; line-height: 1.65;
+    }
+    .doc-content p code, .doc-content li code,
+    .doc-content td code, .doc-content th code {
+      background: rgb(241 245 249); color: rgb(15 23 42);
+      border: 1px solid rgb(226 232 240); border-radius: 0.4rem;
+      padding: 0.08rem 0.4rem; font-size: 1em;
+    }
+    .doc-content blockquote {
+      border-left: 3px solid rgb(14 165 233); padding-left: 0.85rem;
+      color: rgb(71 85 105); background: rgb(240 249 255);
+      border-radius: 0.5rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+    }
+
+    /* ─── 12pt (16px) minimum font size ─── */
+    .text-xs { font-size: 1rem !important; }
+
+    /* ─── Timeline ─── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.6rem; top: 0.25rem; bottom: 0.25rem;
+      width: 2px; background: rgb(186 230 253);
+    }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.65rem; top: 0.35rem;
+      width: 0.75rem; height: 0.75rem; border-radius: 50%;
+      background: rgb(2 132 199); border: 3px solid rgb(224 242 254);
+    }
+
+    /* ─── Page sections ─── */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* ─── Mobile sidebar toggle ─── */
+    #sidebar-backdrop { display: none; }
+    #sidebar-backdrop.open { display: block; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-100%); transition: transform 0.2s ease; position: fixed; top: 0; left: 0; z-index: 40; height: 100vh; width: 80vw; max-width: 320px; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+  <title>대출 중개 사이트 웹 구축 및 SEO 세팅 — 프로젝트 제안서</title>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
+
+    <!-- ─── Header ─── -->
+    <header class="mb-6 rounded-2xl border border-slate-200/70 bg-white/85 px-5 py-3 shadow-soft backdrop-blur">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="sidebar-toggle" class="lg:hidden inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          메뉴
+        </button>
+        <a href="#home" class="inline-flex items-center shrink-0 text-sm font-bold tracking-tight text-slate-800">
+          프로젝트 제안서
+        </a>
+        <div class="hidden sm:block ml-auto text-right">
+          <p class="text-sm font-semibold tracking-[0.04em] text-sky-700/90">대출 중개 사이트 웹 구축 및 SEO 세팅</p>
+          <p class="text-xs text-slate-400">프로젝트 제안서</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+      <!-- ─── Sidebar ─── -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 lg:hidden" onclick="closeSidebar()"></div>
+      <aside id="sidebar" class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-soft backdrop-blur lg:sticky lg:top-6 lg:h-[calc(100vh-4rem)] lg:overflow-auto">
+        <nav id="nav" class="space-y-1">
+          <a href="#home" data-page="home" class="nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700">홈</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">제안서</p>
+          <a href="#overview" data-page="overview" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">프로젝트 소개</a>
+          <a href="#estimate" data-page="estimate" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">견적서</a>
+          <a href="#manday" data-page="manday" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">공수계산서</a>
+          <a href="#prd" data-page="prd" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">PRD</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">일정 & 경험</p>
+          <a href="#timeline" data-page="timeline" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">일정 제안</a>
+          <a href="#portfolio" data-page="portfolio" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">유사 프로젝트 경험</a>
+        </nav>
+      </aside>
+
+      <!-- ─── Main Content ─── -->
+      <main class="min-w-0">
+
+        <!-- ═══ PAGE: Home ═══ -->
+        <div id="page-home" class="page-section active space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-6 shadow-soft backdrop-blur md:p-8">
+            <p class="mb-2 text-xs font-semibold tracking-[0.2em] text-sky-700/80">프로젝트 제안서</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">대출 중개 사이트 웹 구축 및 SEO 세팅</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">회원가입 없이 대출 수요자와 대부업체를 안심번호(050)로 즉시 연결하고, 지역 × 대출상품 조합 페이지를 자동 생성하는 기술적 SEO로 '무직자 대출 · 당일 대출' 등 핵심 키워드의 오가닉 유입을 극대화하는 대출 중개 플랫폼을 구축합니다.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">8,500,000원 (VAT 별도)</span>
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">60일</span>
+              <span class="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-amber-700">웹 중개·매칭 플랫폼</span>
+              <a href="https://www.wishket.com/project/156107/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-500 transition hover:border-sky-300 hover:text-sky-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                원본 공고
+              </a>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <a href="#overview" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">소개</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">프로젝트 소개</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">프로젝트 분석, 핵심 요구사항 정리, 제안 포인트</p>
+            </a>
+            <a href="#estimate" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">비용</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">견적서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">항목별 비용 산출 근거 및 상세 견적</p>
+            </a>
+            <a href="#manday" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">공수</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">공수계산서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능별 개발 공수(man-day) 산출 내역</p>
+            </a>
+            <a href="#prd" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">기획</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">PRD</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능 요구사항 정의서, 사용자 스토리, 기술 제약</p>
+            </a>
+            <a href="#timeline" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">일정</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">일정 제안</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">단계별 마일스톤 및 산출물 일정표</p>
+            </a>
+            <a href="#portfolio" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">경험</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">유사 프로젝트 경험</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">유사 프로젝트 수행 경험 및 기술 스택</p>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">15+</p><p class="mt-1 text-sm text-slate-500">외부 API 연동 접점 (금융)</p></div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">330+</p><p class="mt-1 text-sm text-slate-500">금융 플랫폼 API 패턴</p></div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">504 PR</p><p class="mt-1 text-sm text-slate-500">9주 SaaS 딜리버리</p></div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">3종</p><p class="mt-1 text-sm text-slate-500">플랫폼 동시 출시 경험</p></div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">검색이 곧 매출인 서비스, SEO를 1순위로 설계합니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">각 메뉴를 클릭하시면 상세 내용을 확인하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- ═══ PAGE: 프로젝트 소개 ═══ -->
+        <div id="page-overview" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>프로젝트 소개</h1>
+              <blockquote>회원가입 없이 대출 수요자와 대부업체를 안심번호로 즉시 연결하고, 기술적 SEO로 구글 오가닉 유입을 극대화하는 대출 중개 플랫폼을 구축합니다.</blockquote>
+
+              <h2>프로젝트 개요</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td><a href="https://www.wishket.com/project/156107/" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline decoration-sky-300 hover:decoration-sky-500">대출 중개 사이트 웹 구축 및 SEO 세팅</a></td></tr>
+                <tr><td>카테고리</td><td>웹 중개·매칭 플랫폼</td></tr>
+                <tr><td>제안 금액</td><td>8,500,000원 (VAT 별도)</td></tr>
+                <tr><td>제안 기간</td><td>60일</td></tr>
+                <tr><td>핵심 기술</td><td>Next.js(SSR/SSG·ISR), NestJS, PostgreSQL, 안심번호(050) API, 동적 사이트맵/구조화 데이터</td></tr>
+              </table>
+
+              <h2>핵심 요구사항 분석</h2>
+              <ul>
+                <li>회원가입 없는 즉시 업체 탐색 및 안심번호(050) 전화 연결 — 대부업체 실번호 비노출</li>
+                <li>지역별 × 대출상품별 다중 필터 검색, 메인 프리미엄 제휴 업체 랜덤 롤링 노출</li>
+                <li>제휴업체 셀프 등록·수정 신청, 무통장 입금 안내, 월 단위 제휴 연장 신청</li>
+                <li>최고 관리자: 업체 승인/반려/수정/삭제, 안심번호 자동·수동 할당/회수, 입금 확인 후 노출기간 연장, 광고 배너 노출 위치·기간 관리</li>
+                <li>기술적 SEO: 신규 업체 등록 시 동적 사이트맵 자동 갱신, 카테고리·업체별 메타태그 자동 생성, 구조화 데이터(JSON-LD) 삽입</li>
+                <li>퍼포먼스: SSR/SSG 적용, 이미지 최적화, Core Web Vitals 기반 로딩 속도 개선</li>
+              </ul>
+
+              <h2>제안 포인트</h2>
+              <p>참고하신 대출나라·이지론 등 선두 플랫폼을 분석한 결과, 오가닉 유입의 핵심은 <strong>지역(17) × 대출상품(32) 조합으로 생성되는 롱테일 키워드 페이지</strong>(예: "서울 무직자대출", "부산 당일대출")와 위키·계산기형 콘텐츠 페이지였습니다. 이를 본 프로젝트 설계의 1순위로 반영합니다.</p>
+              <ul>
+                <li><strong>SEO-First 아키텍처</strong> — Next.js SSR/SSG·ISR로 지역×상품 조합 페이지를 정적 생성하고, 신규 업체 등록 시 사이트맵·메타태그·구조화 데이터(JSON-LD)를 자동 갱신하여 '무직자 대출·당일 대출' 등 핵심 키워드 색인을 극대화합니다.</li>
+                <li><strong>안심번호(050) 연동</strong> — 외부 통신사 050 API로 업체별 가상번호 자동·수동 할당/회수, 실번호 비노출 및 클릭 시 즉시 연결. 다수의 외부 금융·통신 API를 연동한 경험을 그대로 적용합니다.</li>
+                <li><strong>비회원 즉시 연결 UX</strong> — 회원가입 없이 검색 → 비교 → 전화 연결까지 최단 경로를 설계하고, 카드형 업체 리스트와 프리미엄 랜덤 롤링 노출을 제공합니다.</li>
+                <li><strong>운영 자동화 관리자</strong> — 업체 승인/반려, 안심번호 할당/회수, 입금 확인 후 노출기간 연장, 광고 배너 노출 제어를 단일 대시보드에서 운영합니다.</li>
+                <li><strong>성능 최적화</strong> — 이미지 최적화·CDN·Core Web Vitals 기준 충족으로 검색 랭킹과 전환율을 동시에 확보합니다.</li>
+              </ul>
+
+              <h2>사용 기술 및 툴</h2>
+              <h3>개발 기술</h3>
+              <div class="flex flex-wrap gap-2 not-prose mb-4">
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Next.js (SSR/SSG·ISR)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">React</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">TypeScript</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">NestJS</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">PostgreSQL</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Prisma</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">JSON-LD 구조화 데이터</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">050 안심번호 API</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Redis</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Docker</span>
+              </div>
+              <h3>협업 및 커뮤니케이션</h3>
+              <div class="flex flex-wrap gap-2 not-prose">
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Slack / 카카오톡</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Zoom / Google Meet</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Notion</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">GitHub Issues</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══ PAGE: 견적서 ═══ -->
+        <div id="page-estimate" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>견적서</h1>
+              <blockquote>본 견적서는 프로젝트 요구사항 분석을 기반으로 산출되었습니다.</blockquote>
+
+              <h2>견적 요약</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td>대출 중개 사이트 웹 구축 및 SEO 세팅</td></tr>
+                <tr><td>제안 금액</td><td><strong>8,500,000원 (VAT 별도)</strong></td></tr>
+                <tr><td>제안 기간</td><td>60일</td></tr>
+                <tr><td>견적 유효기간</td><td>제안일로부터 30일</td></tr>
+              </table>
+
+              <h2>상세 견적 내역</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>항목</th><th>수량</th><th>단가</th><th>금액</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>기획/설계</td><td>요구사항 분석, IA, 화면설계서, DB/API 설계, SEO 설계</td><td>1식</td><td>-</td><td>1,100,000원</td></tr>
+                  <tr><td>디자인</td><td>사용자·제휴업체·관리자 UI/UX 디자인 (Figma)</td><td>1식</td><td>-</td><td>1,200,000원</td></tr>
+                  <tr><td>프론트엔드</td><td>반응형 웹, SSR/SSG, 필터 검색, 업체 상세, SEO 마크업</td><td>1식</td><td>-</td><td>2,600,000원</td></tr>
+                  <tr><td>백엔드</td><td>업체/승인/광고 API, 안심번호 연동, 관리자, 동적 사이트맵</td><td>1식</td><td>-</td><td>2,600,000원</td></tr>
+                  <tr><td>QA/배포/SEO</td><td>통합 테스트, 성능 최적화, 검색엔진 등록·세팅, 배포</td><td>1식</td><td>-</td><td>1,000,000원</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th colspan="4">합계 (VAT 별도)</th><th>8,500,000원</th></tr>
+                </tfoot>
+              </table>
+
+              <h2>산정 근거</h2>
+              <p>본 견적은 과업 범위(사용자 화면 · 제휴업체 · 관리자 3개 영역 + 기술적 SEO + 안심번호 API 연동)를 기능 단위로 분해하여 산출하였습니다. 유사 대출/핀테크 플랫폼 및 SEO 중심 웹 구축 경험을 바탕으로 효율적으로 진행하여, 클라이언트 예상 예산 대비 합리적인 금액으로 제안합니다.</p>
+              <ul>
+                <li>총 공수 72 M/D 기준 (기획·디자인 24% / 개발 58% / QA·배포·SEO 18%)</li>
+                <li>VAT 별도</li>
+                <li>예산은 미팅 시 구축 범위에 따라 협의 가능</li>
+              </ul>
+
+              <h2>포함 사항</h2>
+              <ul>
+                <li>소스 코드 전체 이관</li>
+                <li>개발 문서 (API 명세서, DB 스키마, 배포 가이드)</li>
+                <li>1개월 무상 하자 보수</li>
+                <li>배포 환경 세팅 (1회) 및 검색엔진(구글) 등록·SEO 기본 세팅</li>
+              </ul>
+
+              <h2>불포함 사항</h2>
+              <ul>
+                <li>서버 호스팅 비용 (AWS, Vercel 등)</li>
+                <li>도메인 구매 비용</li>
+                <li>안심번호(050) 회선 사용료 및 외부 유료 API 사용 비용</li>
+                <li>하자 보수 기간 이후 유지보수 (월 단위 별도 협의)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══ PAGE: 공수계산서 ═══ -->
+        <div id="page-manday" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>공수계산서</h1>
+              <blockquote>기능별 개발 공수(Man-Day)를 산출하여 일정과 비용의 근거를 제시합니다.</blockquote>
+
+              <h2>공수 요약</h2>
+              <table>
+                <tr><th>구분</th><th>공수 (M/D)</th><th>비율</th></tr>
+                <tr><td>기획/설계</td><td>9 M/D</td><td>12%</td></tr>
+                <tr><td>디자인 (Figma)</td><td>9 M/D</td><td>12%</td></tr>
+                <tr><td>프론트엔드</td><td>22 M/D</td><td>31%</td></tr>
+                <tr><td>백엔드</td><td>20 M/D</td><td>28%</td></tr>
+                <tr><td>QA/배포/SEO</td><td>12 M/D</td><td>17%</td></tr>
+                <tr><th>합계</th><th>72 M/D</th><th>100%</th></tr>
+              </table>
+
+              <h2>기능별 상세 공수</h2>
+              <table>
+                <thead>
+                  <tr><th>기능</th><th>세부 작업</th><th>담당</th><th>공수 (M/D)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="3">사용자 인터페이스</td><td>메인 프리미엄 제휴 업체 랜덤 롤링 노출</td><td>FE</td><td>2</td></tr>
+                  <tr><td>지역별 × 대출상품별 다중 필터 검색</td><td>FE+BE</td><td>6</td></tr>
+                  <tr><td>업체 상세 + 안심번호 다이렉트 전화 연결</td><td>FE+BE</td><td>4</td></tr>
+                  <tr><td rowspan="2">제휴업체 기능</td><td>사업자·대출상품 등록/수정 승인 요청</td><td>FE+BE</td><td>5</td></tr>
+                  <tr><td>무통장 입금 안내 · 월 단위 제휴 연장 신청</td><td>FE+BE</td><td>3</td></tr>
+                  <tr><td rowspan="4">최고 관리자</td><td>업체 승인/반려/수정/삭제</td><td>FE+BE</td><td>5</td></tr>
+                  <tr><td>안심번호 자동·수동 할당/회수 (API 연동)</td><td>BE</td><td>4</td></tr>
+                  <tr><td>입금 확인 후 노출 기간 수동 연장</td><td>BE</td><td>2</td></tr>
+                  <tr><td>광고 배너 등록 · 노출 위치/기간 설정</td><td>FE+BE</td><td>3</td></tr>
+                  <tr><td rowspan="2">기술적 SEO</td><td>동적 사이트맵 자동 갱신 · 메타태그 자동 생성 · 구조화 데이터</td><td>FE+BE</td><td>5</td></tr>
+                  <tr><td>SSR/SSG · 이미지 최적화 · Core Web Vitals 성능</td><td>FE</td><td>3</td></tr>
+                  <tr><td rowspan="3">공통</td><td>기획/설계 (IA, 화면설계서, ERD, API 명세)</td><td>기획</td><td>9</td></tr>
+                  <tr><td>UI/UX 디자인 (Figma)</td><td>디자인</td><td>9</td></tr>
+                  <tr><td>QA · 통합 테스트 · 배포 · 검색엔진 세팅</td><td>QA</td><td>12</td></tr>
+                </tbody>
+              </table>
+
+              <h2>산정 기준</h2>
+              <ul>
+                <li>1 M/D = 8시간 기준 (1인 1일 작업량)</li>
+                <li>주 5일 근무 기준</li>
+                <li>버퍼 10~15% 포함 (안심번호 외부 API 연동 검증 시간 반영)</li>
+                <li>유사 프로젝트 수행 경험 기반 효율적 개발</li>
+                <li>다수 인력 투입으로 기획·디자인·개발 단계를 일부 병행하여 60일 일정 준수</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══ PAGE: PRD ═══ -->
+        <div id="page-prd" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>PRD (Product Requirements Document)</h1>
+              <blockquote>프로젝트 요구사항을 정의하고 기능 범위를 명확히 합니다.</blockquote>
+
+              <h2>1. 프로젝트 배경 및 목적</h2>
+              <p>대출 수요자와 대부업체를 다이렉트로 연결하는 중개 플랫폼입니다. 이용자는 회원가입 없이 빠르게 업체를 탐색하고 전화로 연결하며, 대부업체의 실제 번호는 안심번호(050)로 마스킹됩니다. 브랜딩보다 구글 검색(무직자 대출, 당일 대출 등) 기반 오가닉 유입이 핵심이므로, 기술적 SEO 최적화를 1순위 목표로 설계합니다.</p>
+
+              <h2>2. 사용자 정의</h2>
+              <table>
+                <thead>
+                  <tr><th>사용자 유형</th><th>설명</th><th>주요 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>이용자 (대출 수요자)</td><td>회원가입 불필요, 비로그인 방문자</td><td>업체 검색·필터, 업체 상세 열람, 안심번호 전화 연결</td></tr>
+                  <tr><td>제휴업체 (대부업체)</td><td>등록 승인 후 노출되는 광고주</td><td>사업자·상품 등록/수정 신청, 무통장 입금, 월 단위 연장 신청</td></tr>
+                  <tr><td>최고 관리자</td><td>플랫폼 운영자</td><td>업체 승인/반려, 안심번호 할당/회수, 입금·노출기간 관리, 광고 배너 관리</td></tr>
+                </tbody>
+              </table>
+
+              <h2>3. 기능 요구사항</h2>
+              <h3>3.1 사용자 인터페이스</h3>
+              <ul>
+                <li><strong>[필수]</strong> 메인 화면 프리미엄 제휴 업체 랜덤 롤링 노출</li>
+                <li><strong>[필수]</strong> 지역별 × 대출상품별 다중 필터 검색</li>
+                <li><strong>[필수]</strong> 업체 상세 페이지 정보 노출 및 다이렉트 전화 걸기 버튼</li>
+                <li><strong>[필수]</strong> 전화 걸기 클릭 시 안심번호(050)로 연결 처리</li>
+              </ul>
+              <h3>3.2 제휴업체 기능</h3>
+              <ul>
+                <li><strong>[필수]</strong> 사업자 및 대출 상품 정보 입력 후 등록 승인 요청</li>
+                <li><strong>[필수]</strong> 등록된 업체 정보 수정 요청</li>
+                <li><strong>[필수]</strong> 무통장 입금 안내 및 월 단위 제휴 연장 신청</li>
+              </ul>
+              <h3>3.3 최고 관리자 시스템</h3>
+              <ul>
+                <li><strong>[필수]</strong> 신규 업체 승인/반려, 업체 정보 직접 수정·삭제</li>
+                <li><strong>[필수]</strong> API 연동을 통한 업체별 안심번호 자동·수동 할당 및 회수</li>
+                <li><strong>[필수]</strong> 법인계좌 입금 확인 후 업체 노출 기간 수동 연장</li>
+                <li><strong>[필수]</strong> 사이트 내 광고 배너 등록 및 노출 위치·기간 설정</li>
+              </ul>
+              <h3>3.4 기술적 SEO · 퍼포먼스</h3>
+              <ul>
+                <li><strong>[필수]</strong> 신규 업체 등록 시 동적 사이트맵 자동 갱신</li>
+                <li><strong>[필수]</strong> 카테고리·업체 상세 페이지별 메타태그 자동 생성</li>
+                <li><strong>[필수]</strong> 검색엔진을 위한 구조화된 데이터(JSON-LD) 삽입</li>
+                <li><strong>[필수]</strong> SSR/SSG·이미지 최적화 기반 로딩 속도 개선</li>
+                <li><strong>[권장]</strong> 지역 × 상품 조합 키워드 페이지 자동 생성으로 롱테일 색인 확대</li>
+              </ul>
+
+              <h2>4. 비기능 요구사항</h2>
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>요구사항</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>SEO</td><td>SSR/SSG 렌더링, 동적 sitemap.xml, robots.txt, canonical URL, JSON-LD(LocalBusiness/Organization)</td></tr>
+                  <tr><td>성능</td><td>Core Web Vitals(LCP 2.5s 이내) 목표, 이미지 최적화(WebP/AVIF), CDN 캐싱</td></tr>
+                  <tr><td>개인정보</td><td>대부업체 실번호 비노출(안심번호 마스킹), 비회원 구조로 개인정보 수집 최소화</td></tr>
+                  <tr><td>보안</td><td>HTTPS, 관리자 인증·권한 분리, 관리자 영역 접근 통제, 입력값 검증</td></tr>
+                  <tr><td>확장성</td><td>업체·지역·상품 카테고리 증가에 대응하는 조합 페이지 자동 생성 구조</td></tr>
+                </tbody>
+              </table>
+
+              <h2>5. 기술 제약사항</h2>
+              <ul>
+                <li>SEO에 가장 유리한 렌더링 방식 채택 — Next.js SSR/SSG·ISR로 지역×상품 조합 페이지를 정적 생성하여 크롤링·색인 최적화</li>
+                <li>안심번호는 외부 통신사/사업자 050 API에 의존 — 사업자 선정 및 API 사양 확정 필요(미팅 시 협의)</li>
+                <li>대부업 광고 관련 법적 고지 문구(대부업법, 한국대부금융협회 기준)는 클라이언트 검수 필요</li>
+              </ul>
+
+              <h2>6. 범위 외 사항 (Out of Scope)</h2>
+              <ul>
+                <li>실제 대출 심사·실행 및 금융 정산 기능 (단순 중개·연결만 수행)</li>
+                <li>안심번호 회선 사용료 및 외부 유료 API 비용</li>
+                <li>업체별 콘텐츠(원고) 작성 대행</li>
+                <li>하자 보수 기간 이후 유지보수 (월 단위 별도 협의)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══ PAGE: 일정 제안 ═══ -->
+        <div id="page-timeline" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>일정 제안</h1>
+              <blockquote>총 60일 기준 단계별 마일스톤 및 산출물을 제안합니다. 다수 인력 투입으로 일부 단계를 병행하여 일정을 준수합니다.</blockquote>
+
+              <h2>전체 일정 요약</h2>
+              <table>
+                <thead>
+                  <tr><th>단계</th><th>기간</th><th>주요 산출물</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Phase 1: 기획/설계</td><td>Day 1–12</td><td>요구사항 정의서, IA·화면설계서, ERD, API 명세, SEO 설계</td></tr>
+                  <tr><td>Phase 2: 디자인</td><td>Day 10–22</td><td>사용자/제휴업체/관리자 UI·UX 디자인 (Figma)</td></tr>
+                  <tr><td>Phase 3: 핵심 개발</td><td>Day 18–46</td><td>프론트엔드·백엔드, 안심번호 연동, 관리자, SEO 구현</td></tr>
+                  <tr><td>Phase 4: SEO 세팅·QA·배포</td><td>Day 46–60</td><td>구조화 데이터·사이트맵, 성능 최적화, 통합 테스트, 배포</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <h2 class="mb-4 text-sm font-semibold tracking-[0.14em] text-slate-500">상세 타임라인</h2>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 1</p>
+                <h4 class="text-base font-semibold text-slate-900">기획 및 설계</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 1–12</p>
+                <p class="text-sm leading-7 text-slate-600">요구사항 분석, 정보구조(IA), 화면설계서, ERD/API 설계, SEO 전략(조합 페이지·사이트맵·구조화 데이터) 수립</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 요구사항 정의서, 화면설계서, ERD, API 명세, SEO 설계 문서</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 2</p>
+                <h4 class="text-base font-semibold text-slate-900">디자인</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 10–22</p>
+                <p class="text-sm leading-7 text-slate-600">사용자 화면(메인·검색·업체 상세), 제휴업체 등록, 관리자 페이지 맞춤형 UI/UX 디자인 (Figma)</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: Figma 디자인 원본, 디자인 가이드</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 3</p>
+                <h4 class="text-base font-semibold text-slate-900">핵심 개발</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 18–46</p>
+                <p class="text-sm leading-7 text-slate-600">반응형 프론트엔드, 백엔드 API, 안심번호(050) API 연동, 제휴업체/관리자 시스템, SEO 자동화 구현</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 동작하는 사용자/제휴업체/관리자 웹, 안심번호 연결 동작</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 4</p>
+                <h4 class="text-base font-semibold text-slate-900">SEO 세팅 · QA · 배포</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 46–60</p>
+                <p class="text-sm leading-7 text-slate-600">동적 사이트맵·구조화 데이터 검증, 이미지 최적화·성능 튜닝, 통합 테스트, 검색엔진 등록 및 배포</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 소스 코드, 배포 환경, SEO 세팅 완료, 개발 문서</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h2>마일스톤 체크포인트</h2>
+              <table>
+                <thead>
+                  <tr><th>마일스톤</th><th>시점</th><th>검수 기준</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>M1: 설계·SEO 전략 확정</td><td>Day 12</td><td>화면설계서·ERD·API 명세·SEO 설계 승인</td></tr>
+                  <tr><td>M2: 디자인 확정</td><td>Day 22</td><td>전체 화면 Figma 디자인 승인</td></tr>
+                  <tr><td>M3: 핵심 기능 데모</td><td>Day 46</td><td>검색·업체 상세·안심번호 연결·관리자 동작 확인</td></tr>
+                  <tr><td>M4: 최종 납품</td><td>Day 60</td><td>SEO 세팅 완료, 성능 기준 충족, 소스·문서 이관</td></tr>
+                </tbody>
+              </table>
+
+              <h2>커뮤니케이션 계획</h2>
+              <table>
+                <tr><th>항목</th><th>방식</th><th>주기</th></tr>
+                <tr><td>일일 진행 공유</td><td>Slack / 카카오톡</td><td>매일</td></tr>
+                <tr><td>주간 미팅</td><td>Zoom / Google Meet</td><td>주 1회</td></tr>
+                <tr><td>마일스톤 리뷰</td><td>화면 공유 + 문서</td><td>단계 완료 시</td></tr>
+                <tr><td>이슈 트래킹</td><td>GitHub Issues</td><td>상시</td></tr>
+              </table>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══ PAGE: 포트폴리오 ═══ -->
+        <div id="page-portfolio" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>유사 프로젝트 경험</h1>
+              <blockquote>본 프로젝트와 유사한 기능/기술 스택을 활용한 수행 경험을 소개합니다.</blockquote>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">15+</p><p class="mt-1 text-sm text-slate-500">외부 API 연동 접점 (금융)</p></div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">330+</p><p class="mt-1 text-sm text-slate-500">금융 플랫폼 API 패턴</p></div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">504 PR</p><p class="mt-1 text-sm text-slate-500">9주 SaaS 딜리버리</p></div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur"><p class="text-2xl font-bold text-sky-700">3종</p><p class="mt-1 text-sm text-slate-500">플랫폼 동시 출시 경험</p></div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Card 1: P2P -->
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">핀테크 · P2P 대출</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">P2P 크라우드펀딩 플랫폼</h3>
+              <p class="mt-1 text-sm text-slate-400">핀테크 / P2P 조각투자 · 2019.12–2020.01</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>투자자·차입자·운영자를 연결하는 한국형 P2P 대출 자동화 플랫폼. 80+ 엔티티, 330+ API 패턴, 4종 대출 유형을 처리하는 금융 마켓플레이스입니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>대출 상품 마켓플레이스 (실시간 현황 기반 탐색·비교)</li>
+                  <li>4종 대출 멀티스텝 신청 위저드 (신용/부동산/동산/법인)</li>
+                  <li>NICE KYC 본인인증 4개 프로토콜 통합</li>
+                  <li>가상계좌 입금 확인·정산 자동화 (PayGate)</li>
+                  <li>200+ API 종합 관리자 대시보드</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p><strong>대출 도메인 직결</strong> — 다수 대출 상품/유형의 분류·검색·노출 구조 경험을 그대로 적용합니다. 15+ 외부 금융·통신 API 연동 경험은 <strong>안심번호(050) API 연동</strong>에 직접 활용되며, 가상계좌 입금 확인·정산 자동화는 본 프로젝트의 <strong>무통장 입금 확인 후 노출기간 연장</strong> 로직과 동일한 패턴입니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Python</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Django</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">가상계좌(PayGate)</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NICE KYC</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">CoolSMS</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: EZ-Approve -->
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">B2B SaaS · 승인 워크플로우</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">전자결재 · 업무 관리 SaaS</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B SaaS / 승인·관리 시스템 · 2026.01–2026.03</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>전자결재·문서관리를 통합한 B2B SaaS 플랫폼. 9주간 504 PR, 120–150 API, 7종 역할, 6계층 보안으로 구축한 엔터프라이즈급 관리 시스템입니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>8종 결재 워크플로우 (상신·합의·전결·선결·후결·대결)</li>
+                  <li>토큰 기반 셀프서비스 포털 (로그인 없이 외부 이해관계자 등록·신청)</li>
+                  <li>7종 역할 기반 권한(RBAC) + 6계층 보안</li>
+                  <li>관리자 대시보드 기반 노출·권한 제어</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>제휴업체 <strong>등록 승인/반려 워크플로우</strong>와 동일한 다단계 승인 엔진 경험을 보유합니다. <strong>토큰 기반 셀프서비스 포털</strong>은 비로그인 제휴업체 셀프 등록 신청 흐름과 직결되며, 역할 기반 관리자 권한·노출 제어는 <strong>광고 배너 노출 위치·기간 관리</strong>에 그대로 적용됩니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">TypeORM</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Docker</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Connectin -->
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">매칭 · 디렉토리 플랫폼</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">디지털 명함 · 네트워킹 매칭 플랫폼</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B 네트워킹 / 매칭 · 2025.05–2025.08</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>프로필 디렉토리 탐색·매칭과 SSG 기반 웹을 결합한 디지털 명함·네트워킹 플랫폼. 12개 마이크로서비스, 3개 플랫폼(iOS/Android/Web)을 동시 운영합니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>프로필 디렉토리 탐색·필터·상세 노출</li>
+                  <li>Next.js 15 SSG 기반 웹 (SEO 친화 정적 생성)</li>
+                  <li>관리자 패널 (RBAC, IP 화이트리스트, 대량 사용자 관리)</li>
+                  <li>푸시 알림 및 소셜 피드</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>프로필(업체) <strong>디렉토리 탐색·필터·상세 노출 구조</strong>가 본 프로젝트의 업체 검색·상세 페이지와 동일합니다. <strong>Next.js SSG 기반 SEO 친화 정적 생성</strong> 경험을 보유하며, 관리자 패널의 대량 엔티티 승인·관리 운영 경험을 제휴업체 관리에 적용합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js 15</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">React 19</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Tailwind CSS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Express</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">PostgreSQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Docker</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">프로젝트에 대해 더 자세한 논의를 원하시면 미팅을 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <!-- ─── Bottom Page Navigation ─── -->
+        <div id="page-nav" class="mt-6 flex items-center justify-between gap-4" style="display:none;">
+          <a id="nav-prev" href="#home"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span>
+              <span class="block text-xs text-slate-400">이전</span>
+              <span id="nav-prev-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">홈</span>
+            </span>
+          </a>
+          <a id="nav-next" href="#overview"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white text-right ml-auto">
+            <span>
+              <span class="block text-xs text-slate-400">다음</span>
+              <span id="nav-next-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">프로젝트 소개</span>
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      &copy; 2026 &middot; 본 제안서는 대출 중개 사이트 웹 구축 및 SEO 세팅 프로젝트를 위해 작성되었습니다.
+    </footer>
+  </div>
+
+  <!-- ─── SPA Router ─── -->
+  <script>
+    const pages = ['home', 'overview', 'estimate', 'manday', 'prd', 'timeline', 'portfolio'];
+    const pageLabels = {
+      home: '홈', overview: '프로젝트 소개', estimate: '견적서',
+      manday: '공수계산서', prd: 'PRD', timeline: '일정 제안', portfolio: '유사 프로젝트 경험'
+    };
+
+    function navigate(pageId) {
+      if (!pages.includes(pageId)) pageId = 'home';
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.className = 'nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700';
+        } else {
+          link.className = 'nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        }
+      });
+      updatePageNav(pageId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeSidebar();
+    }
+
+    function updatePageNav(pageId) {
+      const nav = document.getElementById('page-nav');
+      const idx = pages.indexOf(pageId);
+      const prevBtn = document.getElementById('nav-prev');
+      const nextBtn = document.getElementById('nav-next');
+      const prevLabel = document.getElementById('nav-prev-label');
+      const nextLabel = document.getElementById('nav-next-label');
+      nav.style.display = (pageId === 'home') ? 'none' : 'flex';
+      if (idx > 0) {
+        prevBtn.href = '#' + pages[idx - 1];
+        prevLabel.textContent = pageLabels[pages[idx - 1]];
+        prevBtn.style.visibility = 'visible';
+      } else {
+        prevBtn.style.visibility = 'hidden';
+      }
+      if (idx < pages.length - 1) {
+        nextBtn.href = '#' + pages[idx + 1];
+        nextLabel.textContent = pageLabels[pages[idx + 1]];
+        nextBtn.style.visibility = 'visible';
+      } else {
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    function handleHash() {
+      const hash = (location.hash || '#home').replace('#', '');
+      navigate(hash);
+    }
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', handleHash);
+
+    document.getElementById('sidebar-toggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
